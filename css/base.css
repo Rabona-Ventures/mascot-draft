@@ -1,0 +1,51 @@
+/* Design tokens, reset, typography and shared components (buttons, animations). */
+
+:root {
+  --navy: #0B1F7C;
+  --gold: #F6B40E;
+  --cream: #FFF6E0;
+  --ink: #1d2433;
+  --muted: #5b6275;
+  --line: #e8e2d2;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+
+body {
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+  line-height: 1.5;
+}
+
+h1, h2, h3, .logo-text { font-family: Syne, Inter, sans-serif; }
+a { color: inherit; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 4px;
+  padding: 12px 18px;
+  font: 600 13px Inter;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-gold { background: var(--gold); color: #000; }
+.btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+
+/* ---------- Views (single-page navigation) ---------- */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ---------- Highlight a section after navigating to it ---------- */
+.flash { animation: flash 1.6s ease; }
+@keyframes flash {
+  0%   { box-shadow: 0 0 0 0 rgba(246, 180, 14, .9); }
+  100% { box-shadow: 0 0 0 18px rgba(246, 180, 14, 0); }
+}

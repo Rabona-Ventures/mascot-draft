@@ -1,0 +1,140 @@
+/* The Vizcacha helper: burrow (mascot) and speech bubble. */
+
+/* ---------- Burrow ---------- */
+.burrow {
+  position: fixed;
+  right: 22px;
+  bottom: 0;
+  width: 170px;
+  height: 230px;
+  z-index: 50;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.viz-clip { position: absolute; left: 0; right: 0; bottom: 40px; height: 190px; overflow: hidden; }
+.viz {
+  position: absolute;
+  left: 50%;
+  width: 118px;
+  bottom: 0;
+  transform: translate(-50%, 101%);
+  transition: transform .55s cubic-bezier(.3, 1.5, .5, 1);
+}
+
+/* States: .peek (ears showing) and .out (fully out, talking). */
+.burrow.peek .viz { transform: translate(-50%, 75%); }
+.burrow.peek:hover .viz { transform: translate(-50%, 66%); }
+.burrow.out .viz { transform: translate(-50%, 36%); }
+.burrow.out.jump .viz { animation: hop .6s ease; }
+@keyframes hop {
+  0%   { transform: translate(-50%, 80%); }
+  55%  { transform: translate(-50%, 22%); }
+  100% { transform: translate(-50%, 36%); }
+}
+
+.rocks { position: absolute; left: 0; bottom: 0; width: 170px; height: 80px; pointer-events: none; }
+.rocks.front { z-index: 2; }
+
+.hint {
+  position: absolute;
+  right: 150px;
+  bottom: 30px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--navy);
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+  opacity: 0;
+  transition: opacity .3s;
+  pointer-events: none;
+}
+.burrow.peek:hover .hint { opacity: 1; }
+
+/* ---------- Speech bubble ---------- */
+.bubble {
+  position: fixed;
+  right: 190px;
+  bottom: 70px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(11, 31, 124, .22);
+  border: 1px solid var(--line);
+  padding: 18px 18px 16px;
+  z-index: 60;
+  opacity: 0;
+  transform: translateY(10px) scale(.98);
+  transition: all .25s;
+  pointer-events: none;
+}
+.bubble.show { opacity: 1; transform: none; pointer-events: auto; }
+.bubble::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  bottom: 44px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-right: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+.bubble .who { font: 700 12px Inter; color: #c98f00; letter-spacing: .4px; text-transform: uppercase; margin-bottom: 6px; }
+.bubble .msg { font-size: 15px; color: var(--navy); font-weight: 500; }
+.bubble .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+
+.opt {
+  border: 1.5px solid var(--navy);
+  background: #fff;
+  color: var(--navy);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: 600 14px Inter;
+  text-align: left;
+  cursor: pointer;
+}
+.opt:hover { background: var(--cream); }
+.opt.primary { background: var(--gold); border-color: var(--gold); color: #000; }
+.opt.link { border: 0; padding: 4px 0; font-weight: 500; color: var(--muted); text-decoration: underline; background: none; }
+
+.x {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: 0;
+  background: none;
+  font-size: 20px;
+  color: var(--muted);
+  cursor: pointer;
+  line-height: 1;
+}
+
+/* ---------- Bubble content: progress, score, summary ---------- */
+.progress { display: flex; gap: 5px; margin-bottom: 10px; }
+.progress i { height: 4px; flex: 1; border-radius: 2px; background: #ece6d6; }
+.progress i.on { background: var(--gold); }
+
+.suns { font-size: 26px; letter-spacing: 2px; margin: 6px 0; }
+.suns .off { filter: grayscale(1); opacity: .3; }
+
+.summary { background: var(--cream); border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 10px; color: var(--ink); }
+.summary b { color: var(--navy); }
+
+/* ---------- Celebration ---------- */
+.confetti { position: fixed; pointer-events: none; z-index: 70; font-size: 22px; animation: fall 1.4s ease-out forwards; }
+@keyframes fall {
+  from { transform: translateY(0) rotate(0); opacity: 1; }
+  to   { transform: translateY(-160px) rotate(200deg); opacity: 0; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .burrow { right: 6px; transform: scale(.85); transform-origin: bottom right; }
+  .bubble { right: 16px; bottom: 200px; }
+  .bubble::after { display: none; }
+}

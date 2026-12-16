@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototype: The Vizcacha on Maelo Solar</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/vizcacha.css">
+
+  <script src="js/content.js" defer></script>
+  <script src="js/navigation.js" defer></script>
+  <script src="js/vizcacha.js" defer></script>
+  <script src="js/calculator.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+
+  <div class="proto-banner">Interactive prototype · not the live Maelo Solar site <button id="restart">Restart demo</button></div>
+  <div class="topbar">&#128737; CA Licensed Contractor # 1148834</div>
+
+  <header>
+    <a class="logo" data-go="repairs">
+      <svg width="46" height="40" viewBox="0 0 46 40" aria-hidden="true">
+        <g stroke="#F6B40E" stroke-width="2.4" stroke-linecap="round">
+          <line x1="23" y1="2" x2="23" y2="7"/><line x1="10" y1="7" x2="13" y2="11"/><line x1="36" y1="7" x2="33" y2="11"/><line x1="3" y1="17" x2="8" y2="18"/><line x1="43" y1="17" x2="38" y2="18"/>
+        </g>
+        <circle cx="23" cy="22" r="11" fill="#F7941D"/>
+        <path d="M4 26c6-4 12 4 19 0s13-4 19 0v4c-6-4-12 4-19 0s-13-4-19 0z" fill="#1E5BC6"/>
+        <path d="M4 32c6-4 12 4 19 0s13-4 19 0v4c-6-4-12 4-19 0s-13-4-19 0z" fill="#0B1F7C"/>
+      </svg>
+      <span class="logo-text">MAELO SOLAR<small>Your Home's Energy, In Expert Hands.</small></span>
+    </a>
+    <nav>
+      <a data-go="repairs" class="active">Repairs &amp; Retrofits</a>
+      <a data-go="solar">Solar + Battery</a>
+      <a>About</a>
+      <a>Resources</a>
+    </nav>
+    <div class="head-cta">
+      <a class="phone" href="#">&#128222; (415) 295-6140</a>
+      <a class="btn btn-gold" data-book>Book a free 15-minute call</a>
+    </div>
+  </header>
+
+  <!-- ============ VIEW: Repairs & Retrofits (home) ============ -->
+  <main id="view-repairs" class="view active">
+    <div class="hero">
+      <div class="hero-text">
+        <div class="eyebrow">Bay Area Solar Repairs &amp; Retrofits</div>
+        <h1>Keep the solar you already own working.</h1>
+        <p>Diagnostics, repairs, reroof coordination and upgrades for existing home solar systems, including systems installed by companies that are no longer in business.</p>
+        <div class="pill">&#128295; Systems installed by us or someone else.</div>
+        <div class="hero-btns">
+          <a class="btn btn-gold" data-service>Get help with my systems &rarr;</a>
+          <a class="btn btn-outline" data-go="solar">Explore new solar + battery</a>
+        </div>
+      </div>
+      <div class="hero-img"><img src="assets/img/hero-house.svg" alt=""></div>
+    </div>
+
+    <div class="trust">
+      <span>&#10003; Licensed, Bonded &amp; Insured</span>
+      <span>&#10003; CSLB #1148834</span>
+      <span>&#10003; Nearly two decades of experience</span>
+    </div>
+
+    <section class="block" id="services">
+      <h2>What we fix</h2>
+      <p class="sub">SunPower, Enphase, SolarEdge, Tesla, SMA, Fronius and more.</p>
+      <div class="cards">
+        <div class="card"><div class="icon">&#128269;</div><h3>Diagnose &amp; Repair</h3><p>Inverter failures, no monitoring data, production drops.</p></div>
+        <div class="card"><div class="icon">&#127968;</div><h3>Remove &amp; Reinstall</h3><p>Panels off and back on, coordinated with your reroof.</p></div>
+        <div class="card"><div class="icon">&#9889;</div><h3>Retrofit &amp; Modernize</h3><p>Panel upgrades, batteries and EV-ready service.</p></div>
+        <div class="card"><div class="icon">&#129309;</div><h3>Rescue Orphaned Systems</h3><p>Your installer went out of business? We take it from here.</p></div>
+      </div>
+    </section>
+
+    <div class="closing">
+      <h2>Let's talk about your existing system</h2>
+      <p>Phone-first consultation. Scope and charges discussed upfront.</p>
+      <a class="btn btn-gold" data-service>Request service</a>
+    </div>
+  </main>
+
+  <!-- ============ VIEW: Solar + Battery ============ -->
+  <main id="view-solar" class="view">
+    <div class="hero">
+      <div class="hero-text">
+        <div class="eyebrow">Solar + Battery for Bay Area homes</div>
+        <h1>Your home's energy, in expert hands.</h1>
+        <p>$0 upfront. A predictable monthly rate, typically below your utility rate. Battery backup for blackouts.</p>
+        <div class="hero-btns hero-btns--spaced">
+          <a class="btn btn-gold" data-book>Book a 15-min solar consultation</a>
+        </div>
+      </div>
+      <div class="hero-img"><img src="assets/img/hero-house.svg" alt=""></div>
+    </div>
+
+    <section class="block">
+      <h2>How it works</h2>
+      <p class="sub">We start with math, not sales.</p>
+      <div class="steps">
+        <div class="step"><b>Feasibility check</b>We confirm your home can save at least 20% from day one.</div>
+        <div class="step"><b>Tailored design</b>Sized to your actual usage.</div>
+        <div class="step"><b>Partner pricing</b>A $0-down agreement with our financing partner.</div>
+        <div class="step"><b>Predictable rate</b>A monthly rate typically below the utility's.</div>
+      </div>
+    </section>
+
+    <section class="block no-top" id="calculator">
+      <h2>Solar saving calculator</h2>
+      <p class="sub">A rough estimate in seconds.</p>
+      <div class="calc">
+        <div><label for="bill">Average monthly electric bill ($)</label><input id="bill" type="number" placeholder="e.g. 250"></div>
+        <div><label for="util">Utility</label><select id="util"><option>PG&amp;E</option><option>SVCE / Peninsula Clean Energy</option><option>Other</option></select></div>
+        <button class="btn btn-gold" id="calcBtn">Estimate</button>
+      </div>
+      <p id="calcOut" class="sub calc-out"></p>
+    </section>
+
+    <div class="closing">
+      <h2>Request my free solar analysis</h2>
+      <p>No obligation.</p>
+      <a class="btn btn-gold" data-book>Book a free 15-minute call</a>
+    </div>
+  </main>
+
+  <footer>
+    <span>&copy; Maelo Solar · team@maelosolar.com · Mon–Fri 8am–6pm</span>
+    <span>Prototype for internal review</span>
+  </footer>
+
+  <!-- ============ The Vizcacha helper ============ -->
+  <div class="burrow peek" id="burrow" role="button" aria-label="Open the Vizcacha helper" tabindex="0">
+    <div class="hint">Need a hand?</div>
+    <svg class="rocks back" viewBox="0 0 170 80" aria-hidden="true">
+      <ellipse cx="85" cy="40" rx="44" ry="11" fill="#2a1d14"/>
+      <ellipse cx="85" cy="42" rx="36" ry="7" fill="#120c08"/>
+    </svg>
+    <div class="viz-clip"><img class="viz" id="viz" alt="The Vizcacha" src="assets/img/vizcacha.webp"></div>
+    <svg class="rocks front" viewBox="0 0 170 80" aria-hidden="true">
+      <path d="M8 80 C8 50 24 38 41 40 A44 11 0 0 0 129 40 C146 38 162 50 162 80 Z" fill="#9c8f80"/>
+      <path d="M20 80 C22 62 34 54 50 55 C70 60 100 60 120 55 C138 54 150 64 152 80Z" fill="#b6a998"/>
+      <path d="M34 66 C40 62 50 63 53 69" stroke="#8b7e70" stroke-width="2" fill="none"/>
+      <path d="M116 67 C122 63 132 64 134 70" stroke="#8b7e70" stroke-width="2" fill="none"/>
+      <path d="M41 40 A44 11 0 0 0 129 40" stroke="#7d7164" stroke-width="2" fill="none"/>
+    </svg>
+  </div>
+
+  <div class="bubble" id="bubble" role="dialog" aria-live="polite">
+    <button class="x" id="closeBubble" aria-label="Send the Vizcacha back to its burrow">&times;</button>
+    <div class="who">The Vizcacha</div>
+    <div id="bubbleBody"></div>
+  </div>
+
+</body>
+</html>
