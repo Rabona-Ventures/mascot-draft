@@ -1,4 +1,4 @@
-/* Site layout: banner, header, hero, content sections, calculator, footer. */
+/* Site layout: banner, header, hero, content sections, footer. */
 
 /* ---------- Prototype banner & top bar ---------- */
 .proto-banner {
@@ -106,27 +106,6 @@ section.block h2 { color: var(--navy); font-size: 30px; margin: 0 0 8px; }
 .step b { display: block; color: var(--navy); font-family: Syne; font-size: 17px; margin-bottom: 6px; }
 .step b::before { counter-increment: s; content: counter(s) ". "; }
 
-/* ---------- Savings calculator ---------- */
-.calc {
-  background: var(--cream);
-  border-radius: 10px;
-  padding: 28px;
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 16px;
-  align-items: end;
-}
-.calc label { font-size: 13px; font-weight: 600; color: var(--navy); display: block; margin-bottom: 6px; }
-.calc input, .calc select {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #d6cfbb;
-  border-radius: 4px;
-  font: 15px Inter;
-  background: #fff;
-}
-.calc-out { margin-top: 14px; }
-
 /* ---------- Closing CTA & footer ---------- */
 .closing { background: var(--navy); color: #fff; text-align: center; padding: 56px 24px; }
 .closing h2 { color: #fff; margin: 0 0 10px; }
@@ -149,6 +128,5 @@ footer {
   .hero-text { padding: 40px 22px; }
   .hero h1 { font-size: 32px; }
   .cards, .steps { grid-template-columns: 1fr 1fr; }
-  .calc { grid-template-columns: 1fr; }
   section.block { padding: 40px 20px; }
 }

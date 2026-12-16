@@ -6,10 +6,11 @@
   <title>Prototype: The Vizcacha on Maelo Solar</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/calculator.css">
   <link rel="stylesheet" href="css/vizcacha.css">
 
   <script src="js/content.js" defer></script>
@@ -113,14 +114,67 @@
     </section>
 
     <section class="block no-top" id="calculator">
-      <h2>Solar saving calculator</h2>
-      <p class="sub">A rough estimate in seconds.</p>
-      <div class="calc">
-        <div><label for="bill">Average monthly electric bill ($)</label><input id="bill" type="number" placeholder="e.g. 250"></div>
-        <div><label for="util">Utility</label><select id="util"><option>PG&amp;E</option><option>SVCE / Peninsula Clean Energy</option><option>Other</option></select></div>
-        <button class="btn btn-gold" id="calcBtn">Estimate</button>
+      <h2>See what you could save with solar</h2>
+      <p class="sub">A rough estimate in seconds. <span class="draft-tag">Draft · numbers not confirmed</span></p>
+
+      <div class="savings">
+        <div class="sv-grid">
+          <div class="sv-ctl">
+            <label for="sc-bill">I pay this much for electricity each month</label>
+            <div class="sv-money"><span aria-hidden="true">$</span><input id="sc-bill" type="text" inputmode="decimal" autocomplete="off" aria-describedby="sc-err"></div>
+            <p class="sv-err" id="sc-err" role="alert"></p>
+            <input id="sc-slide" type="range" min="50" max="1000" step="10" aria-label="Monthly electric bill slider">
+            <p class="sv-lab">Show me the total after</p>
+            <div class="sv-years" id="sc-years" role="group" aria-label="Years"></div>
+          </div>
+
+          <div class="sv-panel">
+            <div aria-live="polite">
+              <p class="sv-say" id="sc-lead"></p>
+              <p class="sv-big" id="sc-total"></p>
+              <p class="sv-say" id="sc-after"></p>
+            </div>
+            <div class="sv-cols" id="sc-cols">
+              <div class="sv-col">
+                <div id="sc-c0"><span>You pay</span><b id="sc-v0"></b></div>
+              </div>
+              <div class="sv-col">
+                <div id="sc-gap"></div>
+                <div id="sc-c1"><span>You pay</span><b id="sc-v1"></b></div>
+              </div>
+            </div>
+            <div class="sv-names"><span>Without Maelo</span><span>With Maelo</span></div>
+            <p id="sc-month"></p>
+          </div>
+
+          <div class="sv-act">
+            <a class="sv-cta" data-book>Book a free 15-minute call</a>
+            <p class="sv-small">Free, with no obligation.</p>
+          </div>
+        </div>
+
+        <div class="sv-foot">
+          <p class="sv-small" id="sc-disc"></p>
+          <details>
+            <summary>Test the numbers (team only)</summary>
+            <div class="sv-tools">
+              <div>
+                <div id="sc-knobs"></div>
+                <p class="sv-small" id="sc-site"></p>
+                <button type="button" id="sc-reset">Reset</button>
+              </div>
+              <div class="sv-real">
+                <h3>Check with a real customer</h3>
+                <p class="sv-small">Monthly amounts from the first year. No names.</p>
+                <label for="sc-r0">Electric bill before solar<input id="sc-r0" inputmode="decimal" placeholder="$"></label>
+                <label for="sc-r1">Payment for the system<input id="sc-r1" inputmode="decimal" placeholder="$"></label>
+                <label for="sc-r2">Electric bill after solar<input id="sc-r2" inputmode="decimal" placeholder="$"></label>
+                <p id="sc-real" aria-live="polite"></p>
+              </div>
+            </div>
+          </details>
+        </div>
       </div>
-      <p id="calcOut" class="sub calc-out"></p>
     </section>
 
     <div class="closing">
