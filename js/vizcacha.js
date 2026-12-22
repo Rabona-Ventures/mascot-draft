@@ -1,11 +1,12 @@
 window.App = window.App || {};
 
 App.vizcacha = (() => {
-  const { go, content } = App;
+  const { go, content, leads } = App;
   const burrow = document.getElementById('burrow');
   const bubble = document.getElementById('bubble');
   const body = document.getElementById('bubbleBody');
-  const state = { answers: {}, path: null, dismissed: false };
+  // path: 'have' | 'thinking' | null; result: e.g. "Needs a look (1/5)"
+  const state = { answers: {}, path: null, result: null, dismissed: false };
 
   // ---------- Burrow states ----------
   const isOut = () => burrow.classList.contains('out');
@@ -26,23 +27,27 @@ App.vizcacha = (() => {
     }, 150);
   }
 
-  function goHome(msg) {
-    if (msg) {
-      render(msg, []);
-      setTimeout(hide, 1800);
-    } else {
-      hide();
-    }
+  /** Say one last line, then go back into the burrow. */
+  function sayAndHide(msg, ms = 2600) {
+    render(msg, []);
+    setTimeout(hide, ms);
+  }
+
+  function reset() {
+    state.answers = {};
+    state.path = null;
+    state.result = null;
   }
 
   // ---------- Bubble rendering ----------
   /**
-   * @param {string} msg   HTML message.
+   * @param {string} msg   HTML message (keep it to one short sentence).
    * @param {{label:string, kind?:string, on:Function}[]} opts Buttons.
    * @param {string} [extra] HTML placed above the message.
+   * @param {boolean} [row] Lay short answer buttons side by side.
    */
-  function render(msg, opts, extra = '') {
-    body.innerHTML = extra + '<div class="msg">' + msg + '</div><div class="opts"></div>';
+  function render(msg, opts, extra = '', row = false) {
+    body.innerHTML = extra + '<div class="msg">' + msg + '</div><div class="opts' + (row ? ' row' : '') + '"></div>';
     const box = body.querySelector('.opts');
     opts.forEach(o => {
       const b = document.createElement('button');
@@ -53,151 +58,177 @@ App.vizcacha = (() => {
     });
   }
 
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
   const progressBar = (i, n) =>
     '<div class="progress">' +
     Array.from({ length: n }, (_, k) => '<i class="' + (k <= i ? 'on' : '') + '"></i>').join('') +
     '</div>';
 
-  /** Ask a list of questions one by one, accumulating points, then call onDone(points). */
+  /** Big sun meter: the score is readable at a glance. */
+  const sunMeter = score =>
+    '<div class="meter"><div class="suns">' +
+    Array.from({ length: 5 }, (_, k) => '<span class="' + (k < score ? '' : 'off') + '">&#9728;&#65039;</span>').join('') +
+    '</div><b>' + score + '/5</b></div>';
+
+  /** Ask questions one by one as quick taps, then call onDone(points). */
   function askSeries(questions, i, pts, onDone) {
     if (i === questions.length) return onDone(pts);
     const q = questions[i];
     render(q.q, q.a.map(([label, p]) => ({
       label,
       on: () => {
-        state.answers[q.k] = label;
+        state.answers[q.k] = { q: q.q, a: label };
         askSeries(questions, i + 1, pts + p, onDone);
       }
-    })), progressBar(i, questions.length));
+    })), progressBar(i, questions.length), true);
   }
 
   // ---------- 1. Welcome ----------
-  function welcome(again) {
-    render(again
-      ? 'Hi again! Do you already have solar, or are you thinking about it?'
-      : "Hi, I'm the Vizcacha, Maelo's lookout. Do you already have solar, or are you thinking about it?", [
-      { label: 'I have solar', kind: 'primary', on: () => { state.path = 'have'; go('repairs', 'services'); startHealthIntro(); } },
-      { label: "I'm thinking about it", on: () => { state.path = 'thinking'; go('solar'); startQuizIntro(); } },
-      { label: 'Just looking', kind: 'link', on: () => goHome("No problem. I'll be in my burrow if you need me.") }
+  function welcome(first) {
+    render(first ? "Hi, I'm the Vizcacha. Do you already have solar?" : 'Do you already have solar?', [
+      { label: 'I have solar', kind: 'primary', on: () => { go('repairs', 'services'); startHealth(); } },
+      { label: "I'm thinking about it", on: () => { go('solar'); startQuiz(); } }
     ]);
   }
 
   // ---------- 2a. Solar Health Check ----------
-  function startHealthIntro() {
-    render("Let's run a quick Solar Health Check. Three questions, 20 seconds.", [
-      { label: 'Start the check', kind: 'primary', on: startHealth },
-      { label: 'Maybe later', kind: 'link', on: () => goHome('Okay! Tap my burrow anytime.') }
-    ]);
-  }
-
   function startHealth() {
-    state.answers = {};
+    reset();
     state.path = 'have';
     askSeries(content.health, 0, 0, healthResult);
   }
 
   function healthResult(pts) {
     const score = Math.max(1, 5 - pts);
-    const suns = '<div class="suns">' +
-      Array.from({ length: 5 }, (_, k) => '<span class="' + (k < score ? '' : 'off') + '">&#9728;&#65039;</span>').join('') +
-      '</div>';
-    const orphan = state.answers.installer === 'No, they closed';
-    const msg = score >= 4
-      ? 'Your system looks healthy: <b>' + score + ' out of 5 suns</b>. Want a pro to confirm anyway?'
-      : (orphan ? "Orphaned system? Happens a lot. Let's take a look. " : "Something's off. ") +
-      'You got <b>' + score + ' out of 5 suns</b>.';
-    render(msg, [
-      { label: 'Request service', kind: 'primary', on: () => showSummary('service') },
-      { label: 'Call (415) 295-6140', on: () => goHome('Calling the team... (in the real site this opens your phone).') }
-    ], suns);
+    const title = score >= 4 ? 'Looks healthy' : score >= 3 ? 'Worth a check' : 'Needs a look';
+    state.result = title + ' (' + score + '/5)';
+    render('<b>' + title + '</b>', [
+      { label: 'Request service', kind: 'primary', on: () => contactForm('service') },
+      { label: 'Call (415) 295-6140', on: () => sayAndHide('Opening your phone...') }
+    ], sunMeter(score));
   }
 
   // ---------- 2b. Sunny rock quiz ----------
-  function startQuizIntro() {
-    render("Is your home a sunny rock? Four quick questions and I'll tell you honestly. If solar won't save you money, I'll tell you.", [
-      { label: "Let's find out", kind: 'primary', on: startQuiz },
-      { label: 'Maybe later', kind: 'link', on: () => goHome('Okay! Tap my burrow anytime.') }
-    ]);
-  }
-
   function startQuiz() {
-    state.answers = {};
+    reset();
+    state.path = 'thinking';
     askSeries(content.quiz, 0, 0, quizResult);
   }
 
   function quizResult(pts) {
-    let title, msg;
-    if (pts >= 6) {
-      title = '&#9728;&#65039; Sunny rock!';
-      msg = 'Your home looks like a great fit. Let an advisor confirm your savings in a free 15-minute call.';
-    } else if (pts >= 3) {
-      title = '&#9925; Partly shady';
-      msg = 'Solar could work, but it depends on the details. A 15-minute call will tell you for sure.';
-    } else {
-      title = '&#127761; Not yet';
-      msg = "Honestly, solar may not save you money right now. If anything changes, I'll be right here.";
-    }
-    render('<b>' + title + '</b><br>' + msg, pts >= 3 ? [
-      { label: 'Book a free 15-minute call', kind: 'primary', on: () => showSummary('call') },
-      { label: 'Try the savings calculator', on: () => { go('solar', 'calculator'); goHome(); } }
+    const score = Math.max(1, Math.min(5, Math.round(pts / 8 * 5)));
+    const fit = pts >= 3;
+    const title = pts >= 6 ? 'Sunny rock!' : fit ? 'Could work' : 'Not a fit yet';
+    state.result = title + ' (' + score + '/5)';
+    render('<b>' + title + '</b>', fit ? [
+      { label: 'Book a free 15-min call', kind: 'primary', on: () => contactForm('call') },
+      { label: 'See my savings', on: () => { go('solar', 'calculator'); hide(); } }
     ] : [
-      { label: 'Read the 2026 Homeowner Guide', on: () => goHome('Good call. Knowledge first!') },
-      { label: 'Talk to someone anyway', kind: 'link', on: () => showSummary('call') }
-    ]);
+      { label: 'Talk to us anyway', on: () => contactForm('call') }
+    ], sunMeter(score));
   }
 
-  // ---------- 3. Hand-off with context ----------
-  function showSummary(kind) {
-    const lines = Object.entries(state.answers)
-      .map(([k, v]) => '<div><b>' + (content.answerLabels[k] || k) + ':</b> ' + v + '</div>')
-      .join('');
-    render(kind === 'service'
-      ? "I'll pass your answers to the team so you don't have to repeat them:"
-      : "Pick a time and I'll attach your answers to the booking:", [
-      { label: kind === 'service' ? 'Send service request' : 'Choose a time', kind: 'primary', on: () => done(kind) },
-      { label: 'Back', kind: 'link', on: () => welcome(true) }
-    ]);
-    body.querySelector('.msg').insertAdjacentHTML('afterend',
-      '<div class="summary">' + (lines || '<div>No answers yet</div>') + '</div>');
+  // ---------- 3. Contact form: the answers travel with it ----------
+  const FIELDS = [
+    { k: 'firstName', label: 'First name', type: 'text', auto: 'given-name', check: v => v.length >= 1 || 'Enter your first name.' },
+    { k: 'lastName', label: 'Last name', type: 'text', auto: 'family-name', check: v => v.length >= 1 || 'Enter your last name.' },
+    { k: 'phone', label: 'Phone number', type: 'tel', auto: 'tel', check: v => v.replace(/\D/g, '').length >= 10 || 'Enter a 10-digit phone number.' },
+    { k: 'email', label: 'Email', type: 'email', auto: 'email', check: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) || 'Enter a valid email.' }
+  ];
+
+  /** One line that tells the visitor their answers go along. */
+  function answersNote() {
+    if (!state.result) return '';
+    return '<div class="carry">&#10003; Your check goes with it: <b>' + esc(state.result) + '</b></div>';
   }
 
-  function showBook() {
-    render('Booking a free 15-minute call? Answer 4 quick questions first and your advisor will come prepared.', [
-      { label: 'Sure, quick questions', kind: 'primary', on: startQuiz },
-      { label: 'Skip, just book', on: () => done('call') }
-    ]);
+  /** @param {'service'|'call'} kind */
+  function contactForm(kind) {
+    render(kind === 'service' ? 'Who should the team call?' : 'Who should we call?', [], answersNote());
+    const form = document.createElement('form');
+    form.className = 'lead';
+    form.noValidate = true;
+    form.innerHTML =
+      '<div class="lead-row">' + FIELDS.slice(0, 2).map(fieldHtml).join('') + '</div>' +
+      FIELDS.slice(2).map(fieldHtml).join('') +
+      '<p class="lead-err" role="alert"></p>' +
+      '<button class="opt primary" type="submit">Next</button>' +
+      '<p class="lead-note">We only use this to contact you.</p>';
+    body.querySelector('.opts').replaceWith(form);
+    form.elements.firstName.focus();
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const data = {};
+      for (const f of FIELDS) {
+        const input = form.elements[f.k];
+        const v = input.value.trim();
+        const ok = f.check(v);
+        input.setAttribute('aria-invalid', ok !== true);
+        if (ok !== true) { form.querySelector('.lead-err').textContent = ok; input.focus(); return; }
+        data[f.k] = v;
+      }
+      pickCallTime(kind, data);
+    });
   }
 
-  function done(kind) {
-    confetti();
-    render(kind === 'service'
-      ? 'Request sent! The team will call you today. Have a photo of your inverter handy.'
-      : "You're booked! (In the real site this opens the Google Calendar booking.)", []);
-    setTimeout(hide, 3800);
-  }
+  const fieldHtml = f =>
+    '<label>' + f.label + '<input name="' + f.k + '" type="' + f.type + '" autocomplete="' + f.auto + '"></label>';
 
-  function confetti() {
-    const r = burrow.getBoundingClientRect();
-    for (let i = 0; i < 12; i++) {
-      const s = document.createElement('div');
-      s.className = 'confetti';
-      s.textContent = i % 2 ? '☀️' : '✨';
-      s.style.left = (r.left + 30 + Math.random() * 110) + 'px';
-      s.style.top = (r.top + 60 + Math.random() * 40) + 'px';
-      s.style.animationDelay = (Math.random() * .3) + 's';
-      document.body.appendChild(s);
-      setTimeout(() => s.remove(), 1900);
+  // ---------- 4. Pick a call time right here (no redirect, answers are kept) ----------
+  /** Next business-day slots inside Maelo's hours (Mon–Fri 8am–6pm). */
+  function callSlots(now = new Date()) {
+    const tomorrow = new Date(now);
+    tomorrow.setDate(now.getDate() + 1);
+    const days = [];
+    const d = new Date(now);
+    while (days.length < 2) {
+      d.setDate(d.getDate() + 1);
+      if (d.getDay() !== 0 && d.getDay() !== 6) days.push(new Date(d));
     }
+    return days.flatMap(day => {
+      const short = day.toDateString() === tomorrow.toDateString() ? 'Tomorrow' : day.toLocaleDateString('en-US', { weekday: 'short' });
+      const full = day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      return [
+        { label: short + ' 8–12', value: full + ', 8am–12pm' },
+        { label: short + ' 12–6', value: full + ', 12pm–6pm' }
+      ];
+    });
+  }
+
+  function pickCallTime(kind, data) {
+    const save = callTime => {
+      leads.save({
+        type: kind === 'service' ? 'Service request' : '15-min call',
+        ...data,
+        callTime,
+        path: state.path === 'have' ? 'Has solar' : state.path === 'thinking' ? 'Thinking about solar' : 'Direct',
+        result: state.result || '',
+        answers: Object.values(state.answers).map(x => x.q + ' ' + x.a).join(' | ')
+      });
+      sayAndHide('Thanks, ' + esc(data.firstName) + '! We\'ll call you ' + (callTime === 'As soon as possible' ? 'soon' : callTime) + '.');
+    };
+    render('When can we call you?', [
+      ...callSlots().map(s => ({ label: s.label, on: () => save(s.value) })),
+      { label: 'As soon as possible', kind: 'link', on: () => save('As soon as possible') }
+    ], '', true);
+  }
+
+  // ---------- Book buttons on the page: same form, no redirect ----------
+  function book() {
+    reset();
+    contactForm('call');
   }
 
   // ---------- First visit / restart ----------
   function start() {
-    state.answers = {};
+    reset();
     state.dismissed = false;
     go('repairs');
     hide();
     setTimeout(() => {
-      if (!state.dismissed) { popOut(); welcome(false); }
+      if (!state.dismissed) { popOut(); welcome(true); }
     }, 2200);
   }
 
@@ -205,7 +236,7 @@ App.vizcacha = (() => {
   burrow.addEventListener('click', () => {
     if (isOut()) return;
     popOut();
-    welcome(true);
+    welcome(false);
   });
   burrow.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); burrow.click(); }
@@ -215,5 +246,5 @@ App.vizcacha = (() => {
     hide();
   });
 
-  return { popOut, hide, render, isOut, start, showBook, startHealth };
+  return { popOut, hide, render, isOut, start, book, startHealth, contactForm };
 })();

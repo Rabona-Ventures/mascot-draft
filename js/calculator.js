@@ -2,17 +2,18 @@
 (() => {
   const viz = App.vizcacha;
 
-  /* ---------- Math ---------- */
+  /* ---------- Math ----------
+   * Maelo's formula:  S(n) = B × 12 × p × ((1 + r)^n − 1) / r
+   *   B = monthly electric bill, p = savings % (decimal),
+   *   r = yearly inflation of the electric rate (decimal), n = years.
+   */
+  const growth = (r, n) => r === 0 ? n : (Math.pow(1 + r, n) - 1) / r;
+
   function calc(bill, a, years) {
-    let out = bill * 12, w = out * (1 - a.save / 100), total = 0;
-    const rows = [];
-    for (let y = 1; y <= years; y++) {
-      total += out - w;
-      rows.push({ y, out, w, save: out - w });
-      out *= 1 + a.util / 100;
-      w *= 1 + a.maelo / 100;
-    }
-    return { total, rows };
+    const p = a.save / 100, r = a.rate / 100;
+    const out = bill * 12 * growth(r, years);   // paid to the utility without Maelo, n years
+    const total = out * p;                      // S(n): savings
+    return { total, out, w: out - total };
   }
 
   function parseBill(t) {
@@ -27,14 +28,13 @@
 
   /* ---------- State ---------- */
   const $ = id => document.getElementById('sc-' + id);
-  const KEY = 'maelo-calc-draft';
+  const KEY = 'maelo-calc-v2'; // new key so old saved 20% settings don't come back
   const fmt = n => '$' + Math.abs(Math.round(n)).toLocaleString('en-US');
-  const SITE = { save: 75, util: 4, maelo: 4 };
-  const BASE = { save: 20, util: 4, maelo: 4 };
+  const SITE = { save: 75, rate: 4 };
+  const BASE = { save: 75, rate: 4 };
   const KNOBS = [
     ['save', 'First-year savings', 0, 80, 1],
-    ['util', 'Electricity increase per year', 0, 12, .5],
-    ['maelo', 'Maelo cost increase per year', 0, 12, .5]
+    ['rate', 'Electricity inflation per year (r)', 0, 12, .5]
   ];
   const fresh = () => ({ bill: '300', years: 10, a: { ...BASE } });
 
@@ -60,7 +60,7 @@
     if (p.n) $('slide').value = p.n;
     $('years').querySelectorAll('[data-y]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.y === S.years));
     KNOBS.forEach(([k]) => { $('k-' + k).value = a[k]; $('o-' + k).textContent = a[k] + '%'; });
-    $('disc').textContent = `This is an estimate, not a quote. It assumes ${a.save}% savings in year one, electricity going up ${a.util}% a year and the cost with Maelo going up ${a.maelo}% a year.`;
+    $('disc').textContent = `This is an estimate, not a quote. It assumes ${a.save}% savings and electricity going up ${a.rate}% a year.`;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { }
 
     $('cols').style.visibility = p.err ? 'hidden' : '';
@@ -72,10 +72,8 @@
     }
 
     const r = calc(p.n, a, S.years);
-    const out = r.rows.reduce((t, d) => t + d.out, 0);
-    const w = r.rows.reduce((t, d) => t + d.w, 0);
+    const { out, w } = r;
     const max = Math.max(out, w);
-    const worse = r.rows.find(d => d.save < -.5);
 
     $('lead').textContent = r.total < 0 ? 'You would pay' : 'You could save';
     $('total').textContent = fmt(r.total);
@@ -90,9 +88,7 @@
     $('gap').style.height = Math.max(0, g) + '%';
     $('gap').textContent = g >= 11 ? 'You save ' + fmt(r.total) : '';
 
-    $('month').textContent = worse
-      ? `Maelo costs more than the utility from year ${worse.y}.`
-      : `That is ${fmt(p.n * a.save / 100)} less every month in the first year.`;
+    $('month').textContent = `That is ${fmt(p.n * a.save / 100)} less every month in the first year.`;
     $('site').textContent = `The current website shows about ${fmt(calc(p.n, SITE, S.years).total)} for this bill (75% savings, worked out from its results).`;
   }
 
@@ -126,7 +122,7 @@
     idle = setTimeout(() => {
       if (document.activeElement !== billInput || viz.isOut()) return;
       viz.popOut();
-      viz.render('Tip: your monthly total is on page 1 of your PG&amp;E statement, under "Total Amount Due".', [
+      viz.render('It\'s the "Total Amount Due" on page 1 of your PG&amp;E bill.', [
         { label: 'Got it', kind: 'primary', on: () => { viz.hide(); billInput.focus(); } }
       ]);
     }, IDLE_TIP_MS);
